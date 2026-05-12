@@ -3,7 +3,7 @@ import tempfile
 import os
 
 
-from hashing import (
+from .hashing import (
     DataHasher,
     MessageAuthenticator,
     IntegrityGuard,
