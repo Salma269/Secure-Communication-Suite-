@@ -163,7 +163,6 @@ def handle_status(suite: SecureCommunicationSuite) -> None:
     print()
     print("  ┌─ System Status ──────────────────────────────────────┐")
     print(f"  │  Modules  : {', '.join(status['modules_loaded'])}")
-    print(f"  │  CA       : {status['ca_cert_subject']}")
     print(f"  │  Keys (#) : {len(status['keystore_keys'])}")
     for alias in status["keystore_keys"]:
         print(f"  │    • {alias}")

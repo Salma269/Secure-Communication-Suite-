@@ -36,7 +36,6 @@ from secure_suite.key_manager import KeyManager
 from secure_suite.authenticator import (
     PasswordAuthenticator,
     SessionTokenManager,
-    CertificateAuthenticator,
 )
 from secure_suite.internet_services import (
     SecureCommunicationSuite,
@@ -310,7 +309,6 @@ class TestUS5_Authentication(unittest.TestCase):
         cls.pass_auth = PasswordAuthenticator(cls.db_path)
         cls.secret    = os.urandom(32)
         cls.tokens    = SessionTokenManager(cls.secret)
-        cls.cert_auth = CertificateAuthenticator()
 
     @classmethod
     def tearDownClass(cls):
@@ -355,11 +353,7 @@ class TestUS5_Authentication(unittest.TestCase):
         self.tokens.revoked_tokens.add(jti)
         self.assertFalse(self.tokens.verify_token(token))
 
-    def test_certificate_issuance_and_verification(self):
-        """A freshly issued certificate must pass validity verification."""
-        cert, _user_key = self.cert_auth.issue_certificate("us5_user")
-        result = self.cert_auth.verify_certificate(cert)
-        self.assertTrue(result)
+
 
 
 # =============================================================================

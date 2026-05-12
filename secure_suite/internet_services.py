@@ -20,7 +20,6 @@ from .hashing import DataHasher, MessageAuthenticator
 from .key_manager import KeyManager
 from .authenticator import (
     PasswordAuthenticator,
-    CertificateAuthenticator,
     SessionTokenManager,
 )
 from .exceptions import (
@@ -453,7 +452,6 @@ class SecureCommunicationSuite:
         self.key_manager    = KeyManager(keystore_path, keystore_password)
         self._server_secret = os.urandom(32)
         self.password_auth  = PasswordAuthenticator(user_db_path)
-        self.cert_auth      = CertificateAuthenticator()
         self.token_manager  = SessionTokenManager(self._server_secret)
 
         # Suite-wide HMAC key — generated once and stored in the keystore
@@ -532,9 +530,6 @@ class SecureCommunicationSuite:
     def setup_user(self, username: str, password: str) -> None:
         self.password_auth.register(username, password)
         self.key_manager.generate_rsa_keypair(f"user-rsa-{username}")
-        # Note: CertificateAuthenticator acts as its own entity in this suite
-        # It handles generating hazmat keys and certs internally.
-        self.cert_auth.issue_certificate(username)
 
     def login(self, username: str, password: str) -> str:
         self.password_auth.authenticate(username, password)
@@ -604,7 +599,6 @@ class SecureCommunicationSuite:
     def system_status(self) -> dict:
         return {
             "keystore_keys":     self.key_manager.list_keys(),
-            "ca_cert_subject":   str(self.cert_auth.ca_name),
             "modules_loaded": [
                 "block_cipher",
                 "public_key",
