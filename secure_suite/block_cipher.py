@@ -39,7 +39,7 @@ import os
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
 
-from exceptions import (
+from .exceptions import (
     InvalidKeyLengthError,
     DecryptionError,
     InvalidCiphertextError,

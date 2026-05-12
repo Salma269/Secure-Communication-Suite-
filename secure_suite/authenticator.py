@@ -27,8 +27,11 @@ class PasswordAuthenticator:
 
     def _load_db(self):
         if os.path.exists(self.db_path):
-            with open(self.db_path, 'r') as f:
-                return json.load(f)
+            try:
+                with open(self.db_path, 'r') as f:
+                    return json.load(f)
+            except json.JSONDecodeError:
+                return {}
         return {}
 
     def _save_db(self):

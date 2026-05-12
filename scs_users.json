@@ -1,0 +1,14 @@
+{
+    "Farah": {
+        "salt": "64af73e0461764e56c46e6c2ccb05fa7aa39f7e41801d53213669cc013a21b82",
+        "hash": "17b761958ca455df8900130f7222849bcb34c7a7f40f6dc0e180976e5f40e869",
+        "failures": 0,
+        "lockout_until": 0
+    },
+    "Salma": {
+        "salt": "d9f9a2774ab4e7547d1065d75341e22b596bf0d52b2f203c2b67d0e1c10e6ede",
+        "hash": "7737d61793b4727617a8ae4af0e1d0cf3b35bb419a9a8ee5ae4c6272675ccdbb",
+        "failures": 0,
+        "lockout_until": 0
+    }
+}
