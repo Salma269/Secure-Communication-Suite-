@@ -3,7 +3,7 @@ import tempfile
 import os
 
 
-from .hashing import (
+from secure_suite.hashing import (
     DataHasher,
     MessageAuthenticator,
     IntegrityGuard,
