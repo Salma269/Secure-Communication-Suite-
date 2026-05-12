@@ -5,11 +5,6 @@ import secrets
 import hmac
 import hashlib
 from datetime import datetime, timedelta
-from cryptography import x509
-from cryptography.x509.oid import NameOID
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.hazmat.backends import default_backend
 from datetime import datetime, timedelta, timezone
 # --- Exceptions ---
 class AuthenticationError(Exception):
@@ -80,58 +75,6 @@ class PasswordAuthenticator:
             self._save_db()
             raise AuthenticationError("Invalid credentials.")
 
-class CertificateAuthenticator:
-    def __init__(self):
-        # Generate Internal CA 
-        self.ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        self.ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, u"SecureSuite CA")])
-        self.revocation_list = set()
-
-    def issue_certificate(self, common_name):
-        user_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
-        
-        now = datetime.now(timezone.utc)
-        
-        cert = x509.CertificateBuilder().subject_name(
-            subject
-        ).issuer_name(
-            self.ca_name
-        ).public_key(
-            user_key.public_key()
-        ).serial_number(
-            x509.random_serial_number()
-        ).not_valid_before(
-            now
-        ).not_valid_after(
-            now + timedelta(days=365)
-        ).sign(self.ca_key, hashes.SHA256(), default_backend())
-
-        return cert, user_key
-
-    def verify_certificate(self, cert):
-        now = datetime.now(timezone.utc)
-        try:
-            if not (cert.not_valid_before_utc <= now <= cert.not_valid_after_utc):
-                raise AuthenticationError("Certificate is outside valid time range.")
-        except AttributeError:
-            if not (cert.not_valid_before <= datetime.utcnow() <= cert.not_valid_after):
-                raise AuthenticationError("Certificate expired or not yet valid.")
-
-        if cert.serial_number in self.revocation_list:
-            raise AuthenticationError("Certificate has been revoked.")
-
-        try:
-            self.ca_key.public_key().verify(
-                cert.signature,
-                cert.tbs_certificate_bytes,
-                padding.PKCS1v15(),
-                cert.signature_hash_algorithm,
-            )
-            return True
-        except Exception:
-            raise AuthenticationError("CA signature verification failed.")
-
 class SessionTokenManager:
     def __init__(self, secret_key):
         self.secret_key = secret_key
@@ -187,17 +130,7 @@ def run_demo():
     if pass_auth.authenticate(username, password):
         print("[Success] Login successful!")
 
-    print("\n--- 2. Certificate Authentication Demo ---")
-    cert_auth = CertificateAuthenticator()
-    
-    user_cert, user_private_key = cert_auth.issue_certificate(username)
-    print(f"[Success] Certificate issued for {username}")
-    print(f"Serial Number: {user_cert.serial_number}")
-
-    if cert_auth.verify_certificate(user_cert):
-        print("[Success] Certificate is valid and signed by Internal CA.")
-
-    print("\n--- 3. Session Token Demo ---")
+    print("\n--- 2. Session Token Demo ---")
     secret_key = b'static_secret_key_for_demo_12345'
     session_manager = SessionTokenManager(secret_key)
     
@@ -208,7 +141,7 @@ def run_demo():
     if authenticated_user:
         print(f"[Success] Token valid. Identity: {authenticated_user}")
     
-    print("\n--- 4. Security Edge Case: Failed Login ---")
+    print("\n--- 3. Security Edge Case: Failed Login ---")
     try:
         pass_auth.authenticate(username, "WrongPassword123")
     except Exception as e:
@@ -216,3 +149,4 @@ def run_demo():
 
 if __name__ == "__main__":
     run_demo()
+    
